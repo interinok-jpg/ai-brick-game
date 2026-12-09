@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="BrickGame AI" />
+  <link id="dynamicManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>9999-IN-1 AI BRICK GAME</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1990s BRICK GAME HANDHELD & DOT-MATRIX LCD STYLES
+       ========================================================================= */
+    :root {
+      --lcd-bg: #9bbc0f;
+      --lcd-bg-dark: #8bac0f;
+      --lcd-ink: #0f380f;
+      --lcd-ink-mid: #306230;
+      --lcd-grid: rgba(15, 56, 15, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 62%, #020617 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-lcd {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Molded Blue Handheld Shell */
+    .console-shell {
+      background: linear-gradient(155deg, #3b82f6 0%, #2563eb 48%, #1d4ed8 100%);
+      border-radius: 28px 28px 52px 52px;
+      box-shadow:
+        0 22px 46px rgba(0, 0, 0, 0.62),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        inset 0 -6px 12px rgba(15, 23, 42, 0.45),
+        0 0 0 2px rgba(147, 197, 253, 0.24);
+      transition: filter 0.3s ease;
+    }
+
+    .console-shell.powered-off .lcd-surface {
+      background: #7c8e54;
+      filter: brightness(0.56) contrast(0.75);
+    }
+
+    .console-shell.powered-off .lcd-content {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Gray/Slate Screen Bezel */
+    .console-bezel {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border-radius: 16px 16px 26px 16px;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Classic Greenish-Gray Dot-Matrix LCD */
+    .lcd-surface {
+      position: relative;
+      background-color: var(--lcd-bg);
+      box-shadow:
+        inset 0 4px 12px rgba(15, 56, 15, 0.4),
+        inset 0 0 20px rgba(48, 98, 48, 0.2);
+      overflow: hidden;
+      transition: background-color 0.3s ease, filter 0.3s ease;
+    }
+
+    .lcd-dot-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--lcd-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--lcd-grid) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Physical Tactile Buttons */
+    .pad-btn {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #0f172a;
+      box-shadow:
+        0 4px 0 #475569,
+        0 7px 12px rgba(0, 0, 0, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .pad-btn:active,
+    .pad-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #475569,
+        0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .rotate-btn {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow:
+        0 5px 0 #7f1d1d,
+        0 8px 14px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .rotate-btn:active,
+    .rotate-btn.is-pressed {
+      transform: translateY(4px);
+      box-shadow:
+        0 1px 0 #7f1d1d,
+        0 2px 4px rgba(0, 0, 0, 0.42);
+    }
+
+    .util-btn {
+      background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+      color: #f8fafc;
+      box-shadow:
+        0 3px 0 #090d16,
+        0 4px 8px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .util-btn:active,
+    .util-btn.is-pressed {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #090d16,
+        0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Speaker Slots */
+    .speaker-bar {
+      height: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #0f172a 0%, #334155 50%, #0f172a 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.6);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- =======================================================================
+       TOP NAVIGATION HEADER
+       ======================================================================= -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-lime-400 to-emerald-600 text-slate-950 flex items-center justify-center font-pixel text-xs shrink-0">
+          99
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-pixel text-xs sm:text-sm text-lime-300 tracking-wide truncate">
+            9999-IN-1 AI BRICK GAME
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            1990s Dot-Matrix Handheld • 5 Classic Modes • Piezo Audio &amp; AI Coach
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerAiBtn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold transition cursor-pointer">
+          AI Coach
+        </button>
+        <button id="openInstallModalBtn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold transition cursor-pointer">
+          Download &amp; Install
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN RESPONSIVE WORKSPACE
+       ======================================================================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- CENTERED 1990s BRICK GAME CONSOLE -->
+    <section class="lg:col-span-7 flex flex-col items-center w-full">
+      <div id="consoleShell" class="console-shell w-full max-w-[420px] p-4 sm:p-5">
+
+        <!-- Top Molded Strip & Power LED -->
+        <div class="flex items-center justify-between mb-2 px-1">
+          <div class="flex items-center gap-2">
+            <span id="powerLed" class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] transition-all"></span>
+            <span class="text-[10px] font-bold tracking-widest uppercase text-blue-100/90">9999-IN-1 • BATTERY</span>
+          </div>
+          <span class="font-pixel text-[9px] text-amber-200 tracking-wider">AI LCD</span>
+        </div>
+
+        <!-- Screen Bezel -->
+        <div class="console-bezel p-3 sm:p-3.5 mb-4">
+          <div class="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-300 mb-2 px-1">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+              DOT MATRIX SOUND
+            </span>
+            <span id="lcdStateBadge" class="px-1.5 py-0.5 rounded bg-slate-900/80 text-lime-300 font-pixel text-[8px]">
+              INTRO
+            </span>
+          </div>
+
+          <!-- Greenish-Gray LCD Screen -->
+          <div class="lcd-surface rounded-lg border-2 border-[#306230] p-2.5">
+            <div class="lcd-dot-overlay"></div>
+
+            <div class="lcd-content relative z-20 transition-opacity duration-300">
+              <!-- Top Score & Game Row -->
+              <div class="flex items-center justify-between border-b-2 border-[#0f380f]/30 pb-1.5 mb-2 text-[#0f380f]">
+                <div>
+                  <div class="text-[9px] font-bold uppercase opacity-75">GAME</div>
+                  <div id="lcdGameName" class="font-pixel text-[10px] sm:text-xs">BRICKS</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[9px] font-bold uppercase opacity-75">SCORE</div>
+                  <div id="lcdScore" class="font-pixel text-xs sm:text-sm">000000</div>
+                </div>
+              </div>
+
+              <!-- Matrix Canvas + Side Telemetry -->
+              <div class="grid grid-cols-12 gap-2 items-stretch">
+                <div class="col-span-8 relative flex items-center justify-center bg-[#8bac0f]/60 border-2 border-[#0f380f] rounded p-1">
+                  <canvas id="gameCanvas" class="block rounded-[2px] max-w-full"></canvas>
+
+                  <!-- Non-Instant Intro / Pause / Game Over Overlay -->
+                  <div id="lcdOverlay"
+                    class="hidden absolute inset-1 bg-[#9bbc0f]/95 border border-[#0f380f] flex flex-col items-center justify-center text-center p-2 z-30">
+                    <div id="overlayTitle" class="font-pixel text-[11px] sm:text-xs text-[#0f380f] mb-1">9999-IN-1 AI</div>
+                    <div id="overlaySub" class="font-lcd text-base sm:text-lg leading-tight text-[#306230] mb-2">
+                      ROTATE:MODE • S/P:START
+                    </div>
+                    <button id="overlayStartBtn" type="button"
+                      class="px-2.5 py-1 rounded bg-[#0f380f] text-[#9bbc0f] font-pixel text-[9px] cursor-pointer">
+                      START
+                    </button>
+                  </div>
+                </div>
+
+                <div class="col-span-4 flex flex-col justify-between bg-[#8bac0f]/45 border-2 border-[#0f380f] rounded p-1.5 text-[#0f380f]">
+                  <div>
+                    <div class="text-[9px] font-extrabold uppercase border-b border-[#0f380f]/25 pb-0.5 mb-1">
+                      NEXT
+                    </div>
+                    <div class="bg-[#9bbc0f] border border-[#0f380f] rounded p-1 flex items-center justify-center mb-1.5">
+                      <canvas id="previewCanvas" width="60" height="52" class="w-12 h-11 block"></canvas>
+                    </div>
+
+                    <div class="space-y-1 text-[10px] font-extrabold">
+                      <div class="flex justify-between">
+                        <span>HI</span>
+                        <span id="lcdHigh" class="font-pixel text-[9px]">0</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span>LVL</span>
+                        <span id="lcdLevel" class="font-pixel text-[9px]">01</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span>SPD</span>
+                        <span id="lcdSpeed" class="font-pixel text-[9px]">01</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-1.5 pt-1 border-t border-[#0f380f]/25">
+                    <div class="flex items-center justify-between text-[9px] font-extrabold mb-0.5">
+                      <span id="lcdSoundStatus">SND:ON</span>
+                      <span id="lcdCode" class="font-pixel text-[8px]">G-01</span>
+                    </div>
+                    <div id="lcdHintBox"
+                      class="bg-[#0f380f] text-[#9bbc0f] rounded px-1 py-1 font-lcd text-sm leading-tight min-h-[30px] flex items-center justify-center text-center">
+                      SELECT
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Utility Keys: SOUND, S/P, RESET, ON/OFF -->
+        <div class="grid grid-cols-4 gap-2 mb-4 px-0.5">
+          <button id="btnSound" type="button" class="util-btn rounded-xl py-2 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-extrabold tracking-wider">SOUND</span>
+            <span class="text-[8px] text-slate-300 opacity-80">MUTE</span>
+          </button>
+          <button id="btnStartPause" type="button" class="util-btn rounded-xl py-2 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-extrabold tracking-wider">S / P</span>
+            <span class="text-[8px] text-slate-300 opacity-80">START/PAUSE</span>
+          </button>
+          <button id="btnReset" type="button" class="util-btn rounded-xl py-2 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-extrabold tracking-wider">RESET</span>
+            <span class="text-[8px] text-slate-300 opacity-80">INTRO</span>
+          </button>
+          <button id="btnPower" type="button" class="util-btn rounded-xl py-2 flex flex-col items-center justify-center border border-red-400/30">
+            <span class="text-[10px] font-extrabold tracking-wider text-red-300">ON/OFF</span>
+            <span class="text-[8px] text-slate-300 opacity-80">POWER</span>
+          </button>
+        </div>
+
+        <!-- D-Pad + ROTATE / ACTION Button -->
+        <div class="grid grid-cols-12 gap-2 items-center px-1 mb-3">
+          <div class="col-span-7 grid grid-cols-3 gap-1.5 place-items-center max-w-[180px] mx-auto w-full">
+            <div></div>
+            <button data-dir="up" type="button" aria-label="Up"
+              class="pad-btn w-12 h-12 rounded-xl flex items-center justify-center font-bold text-base">
+              ▲
+            </button>
+            <div></div>
+
+            <button data-dir="left" type="button" aria-label="Left"
+              class="pad-btn w-12 h-12 rounded-xl flex items-center justify-center font-bold text-base">
+              ◀
+            </button>
+            <div class="w-9 h-9 rounded-full bg-blue-950/40 border border-blue-200/20 flex items-center justify-center text-[8px] font-bold text-blue-100/75">
+              PAD
+            </div>
+            <button data-dir="right" type="button" aria-label="Right"
+              class="pad-btn w-12 h-12 rounded-xl flex items-center justify-center font-bold text-base">
+              ▶
+            </button>
+
+            <div></div>
+            <button data-dir="down" type="button" aria-label="Down"
+              class="pad-btn w-12 h-12 rounded-xl flex items-center justify-center font-bold text-base">
+              ▼
+            </button>
+            <div></div>
+          </div>
+
+          <div class="col-span-5 flex items-center justify-center">
+            <button data-dir="rotate" type="button"
+              class="rotate-btn w-24 h-24 rounded-full flex flex-col items-center justify-center text-center p-2">
+              <span class="font-pixel text-[10px] sm:text-xs">ROTATE</span>
+              <span class="text-[9px] font-bold uppercase tracking-wider opacity-90 mt-0.5">ACTION</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Label & Speaker Grille -->
+        <div class="flex items-end justify-between px-2 pt-1">
+          <span class="text-[10px] font-bold tracking-wider uppercase text-blue-100/75">
+            KEYS OR SWIPE LCD
+          </span>
+          <div class="w-24 space-y-1.5">
+            <div class="speaker-bar w-full"></div>
+            <div class="speaker-bar w-full"></div>
+            <div class="speaker-bar w-full"></div>
+            <div class="speaker-bar w-full"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: 5 MINI-GAMES, SPEED PRESETS & AI COACH -->
+    <section class="lg:col-span-5 space-y-4 w-full">
+
+      <!-- Game Modes & Speed -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">5 Classic Mini-Games</h2>
+            <p class="text-xs text-slate-400">Select a mode &amp; speed, then press S/P to play.</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+            9999-in-1
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+          <button type="button" data-mode="bricks"
+            class="mode-btn text-left p-2.5 rounded-xl border border-lime-400/70 bg-lime-500/15 transition cursor-pointer">
+            <div class="font-pixel text-[10px] text-lime-300">01 • BRICKS</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Falling blocks &amp; line clear</div>
+          </button>
+
+          <button type="button" data-mode="racing"
+            class="mode-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 transition cursor-pointer">
+            <div class="font-pixel text-[10px] text-amber-300">02 • RACING</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">3-lane highway traffic dodge</div>
+          </button>
+
+          <button type="button" data-mode="tank"
+            class="mode-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 transition cursor-pointer">
+            <div class="font-pixel text-[10px] text-cyan-300">03 • TANK</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Aim &amp; blast advancing bricks</div>
+          </button>
+
+          <button type="button" data-mode="snake"
+            class="mode-btn text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 transition cursor-pointer">
+            <div class="font-pixel text-[10px] text-emerald-300">04 • SNAKE</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Grow longer on the dot grid</div>
+          </button>
+
+          <button type="button" data-mode="breaker"
+            class="mode-btn sm:col-span-2 text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 transition cursor-pointer">
+            <div class="font-pixel text-[10px] text-rose-300">05 • BRICK BREAKER</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Bounce ball &amp; smash top brick wall</div>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">Speed Preset</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-spd="1" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 cursor-pointer">1x</button>
+            <button type="button" data-spd="3" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">3x</button>
+            <button type="button" data-spd="6" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">6x</button>
+            <button type="button" data-spd="9" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">9x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Coach Panel -->
+      <div id="aiSection" class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">AI Coach</h2>
+            <p class="text-xs text-slate-400">Toggle hints or full autopilot across all 5 games.</p>
+          </div>
+          <button id="toggleAiBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+            AI: OFF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="aiHintModeBtn" type="button"
+            class="py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-200 cursor-pointer">
+            💡 Hint Mode
+          </button>
+          <button id="aiAutoModeBtn" type="button"
+            class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 cursor-pointer">
+            🤖 Autopilot
+          </button>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>AI READOUT</span>
+            <span id="aiBadgeText" class="text-emerald-400 font-semibold">OFF</span>
+          </div>
+          <p id="aiReadoutText" class="text-xs text-slate-200 leading-relaxed">
+            Intro screen ready. Press <strong>S / P</strong> to begin playing, or turn on <strong>AI Coach</strong> for hints and autopilot.
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls Hint -->
+      <div class="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-4 text-xs text-slate-400">
+        <div class="font-semibold text-slate-200 mb-1.5">Quick Controls</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <span><strong class="text-slate-200">Arrows / WASD:</strong> Move</span>
+          <span><strong class="text-slate-200">Space / Z:</strong> Rotate / Fire</span>
+          <span><strong class="text-slate-200">P / Enter:</strong> Start / Pause</span>
+          <span><strong class="text-slate-200">M:</strong> Mute Sound</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       ANDROID & IOS DOWNLOAD / INSTALL MODAL
+       ======================================================================= -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <div class="font-pixel text-[10px] text-amber-300">ANDROID &amp; IOS</div>
+          <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Download Files, Install PWA &amp; Build APK</h3>
+        </div>
+        <button id="closeInstallModalBtn" type="button"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div class="font-bold text-lime-300">Quick File Downloads</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="dlIndexBtn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold cursor-pointer">
+              ⬇ Download index.html
+            </button>
+            <button id="dlManifestBtn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold cursor-pointer">
+              ⬇ Download manifest.json
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-amber-300">Android (PWA &amp; Capacitor APK)</div>
+          <p><strong>PWA:</strong> Open in Chrome on Android and tap <em>Add to Home screen</em> / <em>Install app</em>.</p>
+          <p><strong>APK:</strong> Put <code class="text-lime-300">index.html</code> into <code class="text-lime-300">www/index.html</code>, run <code class="text-lime-300">npx cap init "BrickGameAI" "com.retro.brickgameai"</code> &amp; <code class="text-lime-300">npx cap add android</code>, then build the APK in Android Studio.</p>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-cyan-300">iOS (Safari Add to Home Screen)</div>
+          <p>Open over HTTPS in <strong>Safari</strong> on iPhone or iPad, tap the <strong>Share</strong> button, and choose <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastMsg"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-slate-900 border border-lime-400/50 text-lime-200 text-xs font-semibold shadow-xl">
+  </div>
+
+  <!-- =======================================================================
+       APPLICATION SCRIPT: AUDIO, INTRO SWEEP, 5 GAMES, AI & INSTALLER
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. RETRO WEB AUDIO PIEZO SYNTHESIZER
+         ------------------------------------------------------------------- */
+      class PiezoAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) this.ctx = new Ctx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (!this.muted) {
+            this.unlock();
+            this.beep(720, 0.05, 'square', 0.06);
+          }
+          return this.muted;
+        }
+
+        beep(freq, dur, type, vol, delay) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const t = this.ctx.currentTime + (delay || 0);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'square';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(vol || 0.06, t + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.06));
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + (dur || 0.06) + 0.01);
+          } catch (e) {}
+        }
+
+        move() { this.beep(310, 0.035, 'square', 0.05, 0); }
+        rotate() { this.beep(540, 0.045, 'square', 0.06, 0); this.beep(700, 0.04, 'square', 0.05, 0.03); }
+        drop() { this.beep(185, 0.08, 'triangle', 0.08, 0); }
+        shoot() { this.beep(860, 0.04, 'square', 0.06, 0); this.beep(430, 0.05, 'sawtooth', 0.05, 0.025); }
+        score() { this.beep(660, 0.06, 'square', 0.07, 0); this.beep(990, 0.07, 'square', 0.07, 0.05); }
+        clearLine() { [523, 659, 784].forEach((n, i) => this.beep(n, 0.07, 'square', 0.07, i * 0.06)); }
+        bootJingle() { [392, 523, 659, 784].forEach((n, i) => this.beep(n, 0.06, 'square', 0.055, i * 0.065)); }
+        gameOver() { [392, 349, 311, 261, 196].forEach((n, i) => this.beep(n, 0.12, 'sawtooth', 0.07, i * 0.1)); }
+      }
+
+      /* -------------------------------------------------------------------
+         2. DOT-MATRIX LCD RENDERER (10x20 LOGICAL GRID)
+         ------------------------------------------------------------------- */
+      const COLS = 10;
+      const ROWS = 20;
+      const MODE_ORDER = ['bricks', 'racing', 'tank', 'snake', 'breaker'];
+      const MODE_INFO = {
+        bricks: { title: 'BRICKS', code: 'G-01' },
+        racing: { title: 'RACING', code: 'G-02' },
+        tank: { title: 'TANK', code: 'G-03' },
+        snake: { title: 'SNAKE', code: 'G-04' },
+        breaker: { title: 'BREAKER', code: 'G-05' },
+      };
+
+      const SHAPES = {
+        I: [
+          [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+          [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]],
+        ],
+        O: [[[1, 1], [1, 1]]],
+        T: [
+          [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+          [[0, 1, 0], [0, 1, 1], [0, 1, 0]],
+          [[0, 0, 0], [1, 1, 1], [0, 1, 0]],
+          [[0, 1, 0], [1, 1, 0], [0, 1, 0]],
+        ],
+        L: [
+          [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+          [[0, 1, 0], [0, 1, 0], [0, 1, 1]],
+          [[0, 0, 0], [1, 1, 1], [1, 0, 0]],
+          [[1, 1, 0], [0, 1, 0], [0, 1, 0]],
+        ],
+        J: [
+          [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+          [[0, 1, 1], [0, 1, 0], [0, 1, 0]],
+          [[0, 0, 0], [1, 1, 1], [0, 0, 1]],
+          [[0, 1, 0], [0, 1, 0], [1, 1, 0]],
+        ],
+        S: [
+          [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+          [[0, 1, 0], [0, 1, 1], [0, 0, 1]],
+        ],
+        Z: [
+          [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+          [[0, 0, 1], [0, 1, 1], [0, 1, 0]],
+        ],
+      };
+      const SHAPE_KEYS = Object.keys(SHAPES);
+
+      function emptyGrid() {
+        return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      }
+
+      class LcdRenderer {
+        constructor(canvas, previewCanvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.preview = previewCanvas;
+          this.pCtx = previewCanvas.getContext('2d');
+          this.cell = 16;
+          this.resize();
+        }
+
+        resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const containerW = this.canvas.parentElement ? this.canvas.parentElement.clientWidth - 8 : 210;
+          const maxW = Math.max(140, Math.min(230, containerW));
+          const cell = Math.floor(maxW / COLS);
+          const w = cell * COLS;
+          const h = cell * ROWS;
+
+          this.cell = cell;
+          this.canvas.width = w * dpr;
+          this.canvas.height = h * dpr;
+          this.canvas.style.width = w + 'px';
+          this.canvas.style.height = h + 'px';
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        drawCell(ctx, c, r, size, style) {
+          const pad = Math.max(1, Math.floor(size * 0.12));
+          const x = c * size + pad;
+          const y = r * size + pad;
+          const w = size - pad * 2;
+          const h = size - pad * 2;
+
+          if (style === 'on') {
+            ctx.fillStyle = '#0f380f';
+            ctx.fillRect(x, y, w, h);
+          } else if (style === 'ghost') {
+            ctx.strokeStyle = '#306230';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, Math.max(2, w - 2), Math.max(2, h - 2));
+          } else {
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.11)';
+            ctx.fillRect(x, y, w, h);
+          }
+        }
+
+        render(grid, overlays) {
+          const w = this.cell * COLS;
+          const h = this.cell * ROWS;
+          this.ctx.clearRect(0, 0, w, h);
+          this.ctx.fillStyle = '#9bbc0f';
+          this.ctx.fillRect(0, 0, w, h);
+
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              this.drawCell(this.ctx, c, r, this.cell, 'dim');
+              if (grid[r] && grid[r][c]) {
+                this.drawCell(this.ctx, c, r, this.cell, 'on');
+              }
+            }
+          }
+
+          if (Array.isArray(overlays)) {
+            for (const item of overlays) {
+              if (item.r >= 0 && item.r < ROWS && item.c >= 0 && item.c < COLS) {
+                this.drawCell(this.ctx, item.c, item.r, this.cell, item.style || 'on');
+              }
+            }
+          }
+        }
+
+        renderPreview(data) {
+          const ctx = this.pCtx;
+          const w = this.preview.width;
+          const h = this.preview.height;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#9bbc0f';
+          ctx.fillRect(0, 0, w, h);
+
+          if (Array.isArray(data)) {
+            const pCell = 10;
+            const ox = Math.floor((w - data[0].length * pCell) / 2);
+            const oy = Math.floor((h - data.length * pCell) / 2);
+            ctx.fillStyle = '#0f380f';
+            for (let r = 0; r < data.length; r++) {
+              for (let c = 0; c < data[r].length; c++) {
+                if (data[r][c]) {
+                  ctx.fillRect(ox + c * pCell + 1, oy + r * pCell + 1, pCell - 2, pCell - 2);
+                }
+              }
+            }
+          } else {
+            ctx.fillStyle = '#0f380f';
+            ctx.font = 'bold 15px "VT323", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(data || '9999'), w / 2, h / 2);
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         3. FIVE CLASSIC BRICK GAME MODES ENGINE
+         ------------------------------------------------------------------- */
+      class MiniGameEngine {
+        constructor(audio) {
+          this.audio = audio;
+          this.mode = 'bricks';
+          this.speedPreset = 1;
+          this.score = 0;
+          this.highScores = { bricks: 0, racing: 0, tank: 0, snake: 0, breaker: 0 };
+          this.level = 1;
+          this.gameOver = false;
+          this.resetMode('bricks', true);
+        }
+
+        get speedValue() {
+          return Math.min(15, this.speedPreset + Math.floor(this.level / 2));
+        }
+
+        get tickMs() {
+          return Math.max(95, 660 - (this.speedValue - 1) * 46);
+        }
+
+        resetMode(mode, clearScore) {
+          this.mode = mode || this.mode;
+          if (clearScore) {
+            this.score = 0;
+            this.level = Math.max(1, this.speedPreset);
+          }
+          this.gameOver = false;
+          this.grid = emptyGrid();
+
+          if (this.mode === 'bricks') {
+            this.nextKey = SHAPE_KEYS[Math.floor(Math.random() * SHAPE_KEYS.length)];
+            this.spawnPiece();
+          } else if (this.mode === 'racing') {
+            this.lane = 1;
+            this.carRow = ROWS - 3;
+            this.scroll = 0;
+            this.cars = [];
+            this.spawnTraffic();
+          } else if (this.mode === 'tank') {
+            this.tankX = 4;
+            this.shots = [];
+            this.enemies = [];
+            this.enemyStepCounter = 0;
+            this.spawnEnemyRow(1);
+            this.spawnEnemyRow(3);
+          } else if (this.mode === 'snake') {
+            this.snake = [{ r: 10, c: 4 }, { r: 10, c: 3 }, { r: 10, c: 2 }];
+            this.dir = { r: 0, c: 1 };
+            this.queuedDir = { r: 0, c: 1 };
+            this.spawnFood();
+          } else if (this.mode === 'breaker') {
+            this.paddleX = 3;
+            this.paddleW = 4;
+            this.ball = { r: ROWS - 3, c: 4, dr: -1, dc: 1 };
+            this.wall = [];
+            for (let r = 1; r <= 4; r++) {
+              for (let c = 1; c < COLS - 1; c++) {
+                this.wall.push({ r, c, alive: true });
+              }
+            }
+          }
+        }
+
+        addScore(pts) {
+          this.score += pts;
+          if (this.score > this.highScores[this.mode]) {
+            this.highScores[this.mode] = this.score;
+          }
+          this.level = Math.max(this.speedPreset, 1 + Math.floor(this.score / 500));
+        }
+
+        endGame() {
+          if (!this.gameOver) {
+            this.gameOver = true;
+            this.audio.gameOver();
+          }
+        }
+
+        spawnPiece() {
+          const key = this.nextKey || SHAPE_KEYS[Math.floor(Math.random() * SHAPE_KEYS.length)];
+          this.nextKey = SHAPE_KEYS[Math.floor(Math.random() * SHAPE_KEYS.length)];
+          const mat = SHAPES[key][0];
+          this.piece = {
+            key,
+            rot: 0,
+            mat,
+            r: 0,
+            c: Math.floor((COLS - mat[0].length) / 2),
+          };
+          if (this.hits(this.piece.mat, this.piece.r, this.piece.c)) {
+            this.endGame();
+          }
+        }
+
+        hits(mat, tr, tc) {
+          for (let r = 0; r < mat.length; r++) {
+            for (let c = 0; c < mat[r].length; c++) {
+              if (!mat[r][c]) continue;
+              const nr = tr + r;
+              const nc = tc + c;
+              if (nc < 0 || nc >= COLS || nr >= ROWS) return true;
+              if (nr >= 0 && this.grid[nr][nc]) return true;
+            }
+          }
+          return false;
+        }
+
+        ghostRow() {
+          if (!this.piece) return 0;
+          let gr = this.piece.r;
+          while (!this.hits(this.piece.mat, gr + 1, this.piece.c)) gr++;
+          return gr;
+        }
+
+        lockPiece() {
+          const p = this.piece;
+          for (let r = 0; r < p.mat.length; r++) {
+            for (let c = 0; c < p.mat[r].length; c++) {
+              if (p.mat[r][c] && p.r + r >= 0 && p.r + r < ROWS) {
+                this.grid[p.r + r][p.c + c] = 1;
+              }
+            }
+          }
+          let lines = 0;
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (this.grid[r].every((v) => v === 1)) {
+              this.grid.splice(r, 1);
+              this.grid.unshift(Array(COLS).fill(0));
+              lines++;
+              r++;
+            }
+          }
+          if (lines > 0) {
+            this.addScore(lines * 150 * this.level);
+            this.audio.clearLine();
+          } else {
+            this.addScore(10);
+            this.audio.drop();
+          }
+          this.spawnPiece();
+        }
+
+        laneCols(lane) {
+          const start = lane * 3 + 1;
+          return [start, start + 1];
+        }
+
+        spawnTraffic() {
+          const safe = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== safe && Math.random() < 0.72) {
+              this.cars.push({ lane: l, r: 0 });
+            }
+          }
+        }
+
+        spawnEnemyRow(row) {
+          for (let c = 1; c < COLS - 1; c += 2) {
+            if (Math.random() < 0.75) {
+              this.enemies.push({ r: row, c });
+            }
+          }
+        }
+
+        spawnFood() {
+          const used = new Set(this.snake.map((s) => s.r + ',' + s.c));
+          const open = [];
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (!used.has(r + ',' + c)) open.push({ r, c });
+            }
+          }
+          if (!open.length) {
+            this.addScore(500);
+            this.resetMode('snake', false);
+            return;
+          }
+          this.food = open[Math.floor(Math.random() * open.length)];
+        }
+
+        input(action) {
+          if (this.gameOver) return;
+
+          if (this.mode === 'bricks') {
+            const p = this.piece;
+            if (!p) return;
+            if (action === 'left' && !this.hits(p.mat, p.r, p.c - 1)) {
+              p.c--;
+              this.audio.move();
+            } else if (action === 'right' && !this.hits(p.mat, p.r, p.c + 1)) {
+              p.c++;
+              this.audio.move();
+            } else if (action === 'down') {
+              if (!this.hits(p.mat, p.r + 1, p.c)) {
+                p.r++;
+                this.addScore(2);
+                this.audio.move();
+              } else {
+                this.lockPiece();
+              }
+            } else if (action === 'rotate' || action === 'up') {
+              const list = SHAPES[p.key];
+              const nextRot = (p.rot + 1) % list.length;
+              const nextMat = list[nextRot];
+              for (const k of [0, -1, 1, -2, 2]) {
+                if (!this.hits(nextMat, p.r, p.c + k)) {
+                  p.rot = nextRot;
+                  p.mat = nextMat;
+                  p.c += k;
+                  this.audio.rotate();
+                  break;
+                }
+              }
+            }
+          } else if (this.mode === 'racing') {
+            if (action === 'left' && this.lane > 0) {
+              this.lane--;
+              this.audio.move();
+            } else if (action === 'right' && this.lane < 2) {
+              this.lane++;
+              this.audio.move();
+            } else if (action === 'down' || action === 'rotate') {
+              this.addScore(5);
+              this.tick();
+            }
+          } else if (this.mode === 'tank') {
+            if (action === 'left' && this.tankX > 1) {
+              this.tankX--;
+              this.audio.move();
+            } else if (action === 'right' && this.tankX < COLS - 2) {
+              this.tankX++;
+              this.audio.move();
+            } else if (action === 'rotate' || action === 'up' || action === 'down') {
+              if (this.shots.length < 4) {
+                this.shots.push({ r: ROWS - 3, c: this.tankX });
+                this.audio.shoot();
+              }
+            }
+          } else if (this.mode === 'snake') {
+            const q = this.queuedDir;
+            if (action === 'up' && q.r !== 1) { this.queuedDir = { r: -1, c: 0 }; this.audio.move(); }
+            else if (action === 'down' && q.r !== -1) { this.queuedDir = { r: 1, c: 0 }; this.audio.move(); }
+            else if (action === 'left' && q.c !== 1) { this.queuedDir = { r: 0, c: -1 }; this.audio.move(); }
+            else if (action === 'right' && q.c !== -1) { this.queuedDir = { r: 0, c: 1 }; this.audio.move(); }
+            else if (action === 'rotate') { this.queuedDir = { r: q.c, c: -q.r }; this.audio.rotate(); }
+          } else if (this.mode === 'breaker') {
+            if (action === 'left' && this.paddleX > 0) {
+              this.paddleX--;
+              this.audio.move();
+            } else if (action === 'right' && this.paddleX + this.paddleW < COLS) {
+              this.paddleX++;
+              this.audio.move();
+            }
+          }
+        }
+
+        tick() {
+          if (this.gameOver) return;
+
+          if (this.mode === 'bricks') {
+            if (!this.piece) return;
+            if (!this.hits(this.piece.mat, this.piece.r + 1, this.piece.c)) {
+              this.piece.r++;
+            } else {
+              this.lockPiece();
+            }
+          } else if (this.mode === 'racing') {
+            this.scroll = (this.scroll + 1) % 4;
+            for (const c of this.cars) c.r += 1;
+            for (const c of this.cars) {
+              if (c.lane === this.lane && c.r >= this.carRow - 1 && c.r <= ROWS - 1) {
+                this.endGame();
+                return;
+              }
+            }
+            const prevLen = this.cars.length;
+            this.cars = this.cars.filter((c) => c.r < ROWS);
+            if (this.cars.length < prevLen) {
+              this.addScore((prevLen - this.cars.length) * 25 * this.level);
+            }
+            if (!this.cars.length || this.cars.every((c) => c.r > 4)) {
+              this.spawnTraffic();
+            }
+          } else if (this.mode === 'tank') {
+            for (const s of this.shots) s.r -= 1;
+            const keepShots = [];
+            for (const s of this.shots) {
+              if (s.r < 0) continue;
+              const idx = this.enemies.findIndex((e) => e.c === s.c && (e.r === s.r || e.r === s.r + 1));
+              if (idx !== -1) {
+                this.enemies.splice(idx, 1);
+                this.addScore(50 * this.level);
+                this.audio.score();
+              } else {
+                keepShots.push(s);
+              }
+            }
+            this.shots = keepShots;
+
+            this.enemyStepCounter++;
+            if (this.enemyStepCounter >= Math.max(2, 5 - Math.floor(this.level / 2))) {
+              this.enemyStepCounter = 0;
+              for (const e of this.enemies) {
+                e.r += 1;
+                if (e.r >= ROWS - 3) {
+                  this.endGame();
+                  return;
+                }
+              }
+              if (this.enemies.length < 4 || Math.random() < 0.45) {
+                this.spawnEnemyRow(0);
+              }
+            }
+          } else if (this.mode === 'snake') {
+            this.dir = { ...this.queuedDir };
+            const head = this.snake[0];
+            const next = { r: head.r + this.dir.r, c: head.c + this.dir.c };
+            if (next.r < 0 || next.r >= ROWS || next.c < 0 || next.c >= COLS) {
+              this.endGame();
+              return;
+            }
+            const ate = this.food && next.r === this.food.r && next.c === this.food.c;
+            const body = ate ? this.snake : this.snake.slice(0, -1);
+            if (body.some((seg) => seg.r === next.r && seg.c === next.c)) {
+              this.endGame();
+              return;
+            }
+            this.snake.unshift(next);
+            if (!ate) {
+              this.snake.pop();
+            } else {
+              this.addScore(40 * this.level);
+              this.audio.score();
+              this.spawnFood();
+            }
+          } else if (this.mode === 'breaker') {
+            let nr = this.ball.r + this.ball.dr;
+            let nc = this.ball.c + this.ball.dc;
+            if (nc < 0) { nc = 0; this.ball.dc *= -1; this.audio.move(); }
+            else if (nc >= COLS) { nc = COLS - 1; this.ball.dc *= -1; this.audio.move(); }
+            if (nr < 0) { nr = 0; this.ball.dr *= -1; this.audio.move(); }
+
+            const bIdx = this.wall.findIndex((b) => b.alive && b.r === nr && b.c === nc);
+            if (bIdx !== -1) {
+              this.wall[bIdx].alive = false;
+              this.ball.dr *= -1;
+              this.addScore(60 * this.level);
+              this.audio.score();
+              if (this.wall.every((b) => !b.alive)) {
+                this.addScore(300);
+                this.resetMode('breaker', false);
+                return;
+              }
+            }
+
+            if (nr >= ROWS - 1) {
+              if (nc >= this.paddleX && nc < this.paddleX + this.paddleW) {
+                nr = ROWS - 2;
+                this.ball.dr = -1;
+                const mid = this.paddleX + this.paddleW / 2;
+                if (nc < mid - 0.5) this.ball.dc = -1;
+                else if (nc > mid + 0.5) this.ball.dc = 1;
+                this.audio.rotate();
+              } else {
+                this.endGame();
+                return;
+              }
+            }
+            this.ball.r = nr;
+            this.ball.c = nc;
+          }
+        }
+
+        getFrame() {
+          const g = emptyGrid();
+          const overlays = [];
+
+          if (this.mode === 'bricks') {
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (this.grid[r][c]) g[r][c] = 1;
+              }
+            }
+            const p = this.piece;
+            if (p) {
+              const gr = this.ghostRow();
+              for (let r = 0; r < p.mat.length; r++) {
+                for (let c = 0; c < p.mat[r].length; c++) {
+                  if (!p.mat[r][c]) continue;
+                  overlays.push({ r: gr + r, c: p.c + c, style: 'ghost' });
+                  if (p.r + r >= 0 && p.r + r < ROWS && p.c + c >= 0 && p.c + c < COLS) {
+                    g[p.r + r][p.c + c] = 1;
+                  }
+                }
+              }
+            }
+          } else if (this.mode === 'racing') {
+            for (let r = 0; r < ROWS; r++) {
+              if ((r + this.scroll) % 2 === 0) {
+                g[r][0] = 1;
+                g[r][COLS - 1] = 1;
+              }
+            }
+            for (const c of this.cars) {
+              const [c1, c2] = this.laneCols(c.lane);
+              for (let dr = 0; dr < 2; dr++) {
+                if (c.r + dr >= 0 && c.r + dr < ROWS) {
+                  g[c.r + dr][c1] = 1;
+                  g[c.r + dr][c2] = 1;
+                }
+              }
+            }
+            const [pc1, pc2] = this.laneCols(this.lane);
+            for (let dr = 0; dr < 3; dr++) {
+              if (this.carRow + dr >= 0 && this.carRow + dr < ROWS) {
+                g[this.carRow + dr][pc1] = 1;
+                g[this.carRow + dr][pc2] = 1;
+              }
+            }
+          } else if (this.mode === 'tank') {
+            for (const e of this.enemies) {
+              if (e.r >= 0 && e.r < ROWS && e.c >= 0 && e.c < COLS) g[e.r][e.c] = 1;
+            }
+            for (const s of this.shots) {
+              if (s.r >= 0 && s.r < ROWS && s.c >= 0 && s.c < COLS) g[s.r][s.c] = 1;
+            }
+            g[ROWS - 2][this.tankX] = 1;
+            for (let dc = -1; dc <= 1; dc++) {
+              const tc = this.tankX + dc;
+              if (tc >= 0 && tc < COLS) g[ROWS - 1][tc] = 1;
+            }
+          } else if (this.mode === 'snake') {
+            if (this.food) g[this.food.r][this.food.c] = 1;
+            this.snake.forEach((seg, i) => {
+              g[seg.r][seg.c] = 1;
+              if (i === 0) overlays.push({ r: seg.r, c: seg.c, style: 'ghost' });
+            });
+          } else if (this.mode === 'breaker') {
+            for (const b of this.wall) {
+              if (b.alive) g[b.r][b.c] = 1;
+            }
+            if (this.ball.r >= 0 && this.ball.r < ROWS && this.ball.c >= 0 && this.ball.c < COLS) {
+              g[this.ball.r][this.ball.c] = 1;
+            }
+            for (let c = this.paddleX; c < this.paddleX + this.paddleW; c++) {
+              g[ROWS - 1][c] = 1;
+            }
+          }
+
+          return { grid: g, overlays };
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         4. LOCAL HEURISTIC AI COACH & AUTOPILOT
+         ------------------------------------------------------------------- */
+      class LocalAiCoach {
+        constructor(game) {
+          this.game = game;
+        }
+
+        suggest() {
+          const g = this.game;
+          if (g.mode === 'bricks') {
+            const p = g.piece;
+            if (!p) return { action: null, label: 'WAIT', tip: 'Waiting for block.' };
+            const rots = SHAPES[p.key];
+            let best = -Infinity;
+            let plan = { rot: p.rot, col: p.c };
+
+            for (let rot = 0; rot < rots.length; rot++) {
+              const mat = rots[rot];
+              for (let c = -2; c < COLS + 2; c++) {
+                if (g.hits(mat, p.r, c)) continue;
+                let dr = p.r;
+                while (!g.hits(mat, dr + 1, c)) dr++;
+
+                const sim = g.grid.map((row) => row.slice());
+                for (let r = 0; r < mat.length; r++) {
+                  for (let col = 0; col < mat[r].length; col++) {
+                    if (mat[r][col] && dr + r >= 0 && dr + r < ROWS) {
+                      sim[dr + r][c + col] = 1;
+                    }
+                  }
+                }
+                let lines = 0;
+                for (let r = 0; r < ROWS; r++) if (sim[r].every((v) => v === 1)) lines++;
+                let holes = 0;
+                let height = 0;
+                for (let col = 0; col < COLS; col++) {
+                  let seen = false;
+                  for (let r = 0; r < ROWS; r++) {
+                    if (sim[r][col]) {
+                      if (!seen) { height += ROWS - r; seen = true; }
+                    } else if (seen) {
+                      holes++;
+                    }
+                  }
+                }
+                const score = lines * 200 - holes * 90 - height * 6 + dr;
+                if (score > best) { best = score; plan = { rot, col: c }; }
+              }
+            }
+
+            if (p.rot !== plan.rot) return { action: 'rotate', label: 'ROTATE', tip: `Rotate ${p.key} block for best fit.` };
+            if (p.c < plan.col) return { action: 'right', label: 'RIGHT ▶', tip: `Move right toward column ${plan.col + 1}.` };
+            if (p.c > plan.col) return { action: 'left', label: '◀ LEFT', tip: `Move left toward column ${plan.col + 1}.` };
+            return { action: 'down', label: '▼ DROP', tip: 'Aligned—drop piece cleanly.' };
+          }
+
+          if (g.mode === 'racing') {
+            const laneDanger = (lane) => {
+              let minD = 99;
+              for (const c of g.cars) {
+                if (c.lane === lane) {
+                  const d = (g.carRow - 1) - c.r;
+                  if (d >= -1 && d < minD) minD = d;
+                }
+              }
+              return minD;
+            };
+            if (laneDanger(g.lane) <= 4) {
+              const bestLane = [0, 1, 2].sort((a, b) => laneDanger(b) - laneDanger(a))[0];
+              if (bestLane < g.lane) return { action: 'left', label: '◀ LANE', tip: 'Traffic ahead—steer left.' };
+              if (bestLane > g.lane) return { action: 'right', label: 'LANE ▶', tip: 'Traffic ahead—steer right.' };
+            }
+            return { action: null, label: 'SAFE', tip: `Lane ${g.lane + 1} clear ahead.` };
+          }
+
+          if (g.mode === 'tank') {
+            if (!g.enemies.length) return { action: null, label: 'SCAN', tip: 'Scanning for targets.' };
+            const low = [...g.enemies].sort((a, b) => b.r - a.r)[0];
+            if (g.tankX < low.c) return { action: 'right', label: 'AIM ▶', tip: `Align cannon right to col ${low.c + 1}.` };
+            if (g.tankX > low.c) return { action: 'left', label: '◀ AIM', tip: `Align cannon left to col ${low.c + 1}.` };
+            return { action: 'rotate', label: 'FIRE!', tip: 'Target lined up—fire cannon!' };
+          }
+
+          if (g.mode === 'snake') {
+            const head = g.snake[0];
+            const food = g.food;
+            if (!head || !food) return { action: null, label: 'GO', tip: 'Looking for food.' };
+            const bodySet = new Set(g.snake.map((s) => s.r + ',' + s.c));
+            const opts = [
+              { a: 'up', l: '▲ UP', dr: -1, dc: 0 },
+              { a: 'down', l: '▼ DOWN', dr: 1, dc: 0 },
+              { a: 'left', l: '◀ LEFT', dr: 0, dc: -1 },
+              { a: 'right', l: '▶ RIGHT', dr: 0, dc: 1 },
+            ].filter((o) => {
+              if (o.dr === -g.dir.r && o.dc === -g.dir.c) return false;
+              const nr = head.r + o.dr;
+              const nc = head.c + o.dc;
+              return nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !bodySet.has(nr + ',' + nc);
+            });
+            if (!opts.length) return { action: null, label: 'TIGHT', tip: 'No safe turn found.' };
+            opts.sort((a, b) => {
+              const da = Math.abs(head.r + a.dr - food.r) + Math.abs(head.c + a.dc - food.c);
+              const db = Math.abs(head.r + b.dr - food.r) + Math.abs(head.c + b.dc - food.c);
+              return da - db;
+            });
+            return { action: opts[0].a, label: opts[0].l, tip: `Head ${opts[0].a} toward food.` };
+          }
+
+          if (g.mode === 'breaker') {
+            const center = g.paddleX + Math.floor(g.paddleW / 2);
+            if (center < g.ball.c) return { action: 'right', label: 'PAD ▶', tip: 'Move paddle right under ball.' };
+            if (center > g.ball.c) return { action: 'left', label: '◀ PAD', tip: 'Move paddle left under ball.' };
+            return { action: null, label: 'HOLD', tip: 'Paddle aligned with ball.' };
+          }
+
+          return { action: null, label: 'AI', tip: 'Ready.' };
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         5. CONSOLE CONTROLLER, INTRO SWEEP & UI BINDINGS
+         ------------------------------------------------------------------- */
+      const audio = new PiezoAudio();
+      const canvas = document.getElementById('gameCanvas');
+      const previewCanvas = document.getElementById('previewCanvas');
+      const renderer = new LcdRenderer(canvas, previewCanvas);
+      const game = new MiniGameEngine(audio);
+      const ai = new LocalAiCoach(game);
+
+      // 'intro' | 'playing' | 'paused'
+      let screenState = 'intro';
+      let powered = true;
+      let bootSweepRow = 0;
+      let bootDone = false;
+      let aiOn = false;
+      let aiAuto = false;
+      let lastTick = 0;
+      let lastBoot = 0;
+      let lastAiMove = 0;
+      let toastTimeout = null;
+
+      const shellEl = document.getElementById('consoleShell');
+      const ledEl = document.getElementById('powerLed');
+      const lcdGameName = document.getElementById('lcdGameName');
+      const lcdScore = document.getElementById('lcdScore');
+      const lcdHigh = document.getElementById('lcdHigh');
+      const lcdLevel = document.getElementById('lcdLevel');
+      const lcdSpeed = document.getElementById('lcdSpeed');
+      const lcdSoundStatus = document.getElementById('lcdSoundStatus');
+      const lcdCode = document.getElementById('lcdCode');
+      const lcdStateBadge = document.getElementById('lcdStateBadge');
+      const lcdHintBox = document.getElementById('lcdHintBox');
+      const lcdOverlay = document.getElementById('lcdOverlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+      const overlayStartBtn = document.getElementById('overlayStartBtn');
+      const aiReadoutText = document.getElementById('aiReadoutText');
+      const aiBadgeText = document.getElementById('aiBadgeText');
+
+      function toast(msg) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.add('hidden'), 2000);
+      }
+
+      function highlightModeCard(modeKey) {
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-mode') === modeKey;
+          btn.classList.toggle('border-lime-400/70', active);
+          btn.classList.toggle('bg-lime-500/15', active);
+          btn.classList.toggle('border-slate-700', !active);
+          btn.classList.toggle('bg-slate-800/60', !active);
+        });
+      }
+
+      function syncUi() {
+        const info = MODE_INFO[game.mode] || MODE_INFO.bricks;
+        lcdGameName.textContent = info.title;
+        lcdCode.textContent = info.code;
+        lcdScore.textContent = String(game.score).padStart(6, '0');
+        lcdHigh.textContent = String(game.highScores[game.mode] || 0);
+        lcdLevel.textContent = String(game.level).padStart(2, '0');
+        lcdSpeed.textContent = String(game.speedValue).padStart(2, '0');
+        lcdSoundStatus.textContent = audio.muted ? 'SND:OFF' : 'SND:ON';
+
+        if (game.mode === 'bricks' && game.nextKey) {
+          renderer.renderPreview(SHAPES[game.nextKey][0]);
+        } else {
+          renderer.renderPreview(info.title.slice(0, 4));
+        }
+
+        if (!powered) {
+          lcdOverlay.classList.add('hidden');
+          lcdStateBadge.textContent = 'OFF';
+          return;
+        }
+
+        if (game.gameOver) {
+          lcdStateBadge.textContent = 'OVER';
+          lcdOverlay.classList.remove('hidden');
+          overlayTitle.textContent = 'GAME OVER';
+          overlaySub.textContent = 'SCORE ' + game.score;
+          overlayStartBtn.textContent = 'RETRY';
+          return;
+        }
+
+        if (screenState === 'intro') {
+          lcdStateBadge.textContent = 'INTRO';
+          lcdHintBox.textContent = 'S/P PLAY';
+          lcdOverlay.classList.remove('hidden');
+          overlayTitle.textContent = info.title;
+          overlaySub.textContent = 'ROTATE:MODE • S/P:START';
+          overlayStartBtn.textContent = 'START';
+          return;
+        }
+
+        if (screenState === 'paused') {
+          lcdStateBadge.textContent = 'PAUSE';
+          lcdOverlay.classList.remove('hidden');
+          overlayTitle.textContent = 'PAUSED';
+          overlaySub.textContent = 'PRESS S/P TO RESUME';
+          overlayStartBtn.textContent = 'RESUME';
+          return;
+        }
+
+        lcdStateBadge.textContent = aiOn ? (aiAuto ? 'AI AUTO' : 'AI HINT') : 'PLAY';
+        lcdOverlay.classList.add('hidden');
+      }
+
+      function startIntro(playSound) {
+        screenState = 'intro';
+        bootSweepRow = 0;
+        bootDone = false;
+        game.resetMode(game.mode, true);
+        if (playSound) audio.bootJingle();
+        syncUi();
+      }
+
+      function cycleMode(stepDelta) {
+        if (!powered) return;
+        const idx = MODE_ORDER.indexOf(game.mode);
+        const nextIdx = (idx + stepDelta + MODE_ORDER.length) % MODE_ORDER.length;
+        const nextMode = MODE_ORDER[nextIdx];
+        game.resetMode(nextMode, true);
+        highlightModeCard(nextMode);
+        audio.rotate();
+        syncUi();
+      }
+
+      function toggleStartPause() {
+        if (!powered) return;
+        audio.unlock();
+        if (game.gameOver) {
+          game.resetMode(game.mode, true);
+          screenState = 'playing';
+          lastTick = performance.now();
+          audio.rotate();
+        } else if (screenState === 'intro') {
+          game.resetMode(game.mode, true);
+          screenState = 'playing';
+          lastTick = performance.now();
+          audio.rotate();
+        } else if (screenState === 'playing') {
+          screenState = 'paused';
+          audio.move();
+        } else {
+          screenState = 'playing';
+          lastTick = performance.now();
+          audio.move();
+        }
+        syncUi();
+      }
+
+      function handlePadAction(dir) {
+        if (!powered) return;
+        audio.unlock();
+        if (screenState === 'intro') {
+          if (dir === 'rotate' || dir === 'right' || dir === 'down') {
+            cycleMode(1);
+          } else if (dir === 'left' || dir === 'up') {
+            cycleMode(-1);
+          }
+          return;
+        }
+        if (screenState === 'playing') {
+          game.input(dir);
+          syncUi();
+        }
+      }
+
+      // Bind D-Pad & Rotate buttons
+      document.querySelectorAll('[data-dir]').forEach((btn) => {
+        const dir = btn.getAttribute('data-dir');
+        const down = (e) => {
+          e.preventDefault();
+          btn.classList.add('is-pressed');
+          handlePadAction(dir);
+        };
+        const up = () => btn.classList.remove('is-pressed');
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('pointercancel', up);
+      });
+
+      // Utility buttons
+      document.getElementById('btnStartPause').addEventListener('click', toggleStartPause);
+      overlayStartBtn.addEventListener('click', toggleStartPause);
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!powered) return;
+        startIntro(true);
+        toast('Returned to Intro Screen');
+      });
+
+      document.getElementById('btnSound').addEventListener('click', () => {
+        const muted = audio.toggleMute();
+        syncUi();
+        toast(muted ? 'Sound Muted' : 'Sound Enabled');
+      });
+
+      document.getElementById('btnPower').addEventListener('click', () => {
+        powered = !powered;
+        shellEl.classList.toggle('powered-off', !powered);
+        if (powered) {
+          ledEl.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] transition-all';
+          startIntro(true);
+          toast('Console ON');
+        } else {
+          ledEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-700 transition-all';
+          screenState = 'intro';
+          audio.drop();
+          syncUi();
+          toast('Console OFF');
+        }
+      });
+
+      // Mode selector cards
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!powered) {
+            toast('Turn ON console first');
+            return;
+          }
+          const m = btn.getAttribute('data-mode');
+          game.resetMode(m, true);
+          highlightModeCard(m);
+          audio.rotate();
+          syncUi();
+          toast('Selected ' + MODE_INFO[m].title);
+        });
+      });
+
+      // Speed preset buttons
+      document.querySelectorAll('.spd-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sp = Number(btn.getAttribute('data-spd')) || 1;
+          game.speedPreset = sp;
+          game.level = Math.max(sp, game.level);
+          document.querySelectorAll('.spd-btn').forEach((b) => {
+            const sel = Number(b.getAttribute('data-spd')) === sp;
+            b.className = sel
+              ? 'spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 cursor-pointer'
+              : 'spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+          });
+          audio.move();
+          syncUi();
+        });
+      });
+
+      // AI Coach controls
+      const toggleAiBtn = document.getElementById('toggleAiBtn');
+      const aiHintModeBtn = document.getElementById('aiHintModeBtn');
+      const aiAutoModeBtn = document.getElementById('aiAutoModeBtn');
+
+      function refreshAiButtons() {
+        aiHintModeBtn.className = !aiAuto
+          ? 'py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-200 cursor-pointer'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 cursor-pointer';
+        aiAutoModeBtn.className = aiAuto
+          ? 'py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-200 cursor-pointer'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 cursor-pointer';
+      }
+
+      toggleAiBtn.addEventListener('click', () => {
+        aiOn = !aiOn;
+        if (aiOn) {
+          toggleAiBtn.textContent = 'AI: ON';
+          toggleAiBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-300 transition cursor-pointer';
+          aiBadgeText.textContent = aiAuto ? 'AUTOPILOT' : 'HINTS';
+          toast('AI Coach Enabled');
+        } else {
+          toggleAiBtn.textContent = 'AI: OFF';
+          toggleAiBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer';
+          aiBadgeText.textContent = 'OFF';
+          aiReadoutText.textContent = 'AI Coach disabled.';
+          toast('AI Coach Disabled');
+        }
+        syncUi();
+      });
+
+      aiHintModeBtn.addEventListener('click', () => {
+        aiAuto = false;
+        refreshAiButtons();
+        if (aiOn) aiBadgeText.textContent = 'HINTS';
+        syncUi();
+      });
+
+      aiAutoModeBtn.addEventListener('click', () => {
+        aiAuto = true;
+        refreshAiButtons();
+        if (aiOn) aiBadgeText.textContent = 'AUTOPILOT';
+        syncUi();
+      });
+
+      document.getElementById('headerAiBtn').addEventListener('click', () => {
+        document.getElementById('aiSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!aiOn) toggleAiBtn.click();
+      });
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+          e.preventDefault();
+        }
+        if (k === 'arrowleft' || k === 'a') handlePadAction('left');
+        else if (k === 'arrowright' || k === 'd') handlePadAction('right');
+        else if (k === 'arrowup' || k === 'w') handlePadAction('up');
+        else if (k === 'arrowdown' || k === 's') handlePadAction('down');
+        else if (k === ' ' || k === 'z' || k === 'x') handlePadAction('rotate');
+        else if (k === 'p' || k === 'enter') toggleStartPause();
+        else if (k === 'm') {
+          audio.toggleMute();
+          syncUi();
+        }
+      });
+
+      // Touch swipe on LCD
+      let sx = 0;
+      let sy = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 18 && Math.abs(dy) < 18) handlePadAction('rotate');
+        else if (Math.abs(dx) > Math.abs(dy)) handlePadAction(dx > 0 ? 'right' : 'left');
+        else handlePadAction(dy > 0 ? 'down' : 'up');
+      }, { passive: true });
+
+      // Install modal & downloads
+      const installModal = document.getElementById('installModal');
+      document.getElementById('openInstallModalBtn').addEventListener('click', () => {
+        installModal.classList.remove('hidden');
+      });
+      document.getElementById('closeInstallModalBtn').addEventListener('click', () => {
+        installModal.classList.add('hidden');
+      });
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) installModal.classList.add('hidden');
+      });
+
+      function buildManifest() {
+        return {
+          name: '9999-IN-1 AI BRICK GAME',
+          short_name: 'BrickGame AI',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#2563eb',
+        };
+      }
+
+      try {
+        const mBlob = new Blob([JSON.stringify(buildManifest(), null, 2)], { type: 'application/manifest+json' });
+        const mUrl = URL.createObjectURL(mBlob);
+        document.getElementById('dynamicManifestLink').href = mUrl;
+      } catch (e) {}
+
+      function downloadFile(name, text, mime) {
+        try {
+          const blob = new Blob([text], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast('Downloaded ' + name);
+        } catch (e) {
+          toast('Download blocked in preview');
+        }
+      }
+
+      document.getElementById('dlIndexBtn').addEventListener('click', () => {
+        downloadFile('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
+      });
+
+      document.getElementById('dlManifestBtn').addEventListener('click', () => {
+        downloadFile('manifest.json', JSON.stringify(buildManifest(), null, 2), 'application/manifest+json;charset=utf-8');
+      });
+
+      window.addEventListener('resize', () => {
+        renderer.resize();
+      });
+
+      /* -------------------------------------------------------------------
+         6. MAIN LOOP (GENTLE INTRO SWEEP + ACTIVE GAMEPLAY + AI)
+         ------------------------------------------------------------------- */
+      function buildIntroPattern() {
+        const g = emptyGrid();
+        // Classic 90s Brick Game border & emblem pattern without starting live play
+        for (let c = 0; c < COLS; c++) {
+          g[0][c] = 1;
+          g[ROWS - 1][c] = 1;
+        }
+        for (let r = 0; r < ROWS; r++) {
+          g[r][0] = 1;
+          g[r][COLS - 1] = 1;
+        }
+        const emblem = [
+          [0, 1, 1, 1, 1, 1, 1, 0],
+          [0, 1, 0, 0, 0, 0, 1, 0],
+          [0, 1, 1, 1, 0, 1, 1, 0],
+          [0, 0, 0, 1, 0, 1, 0, 0],
+          [0, 1, 1, 1, 1, 1, 1, 0],
+        ];
+        for (let r = 0; r < emblem.length; r++) {
+          for (let c = 0; c < emblem[r].length; c++) {
+            if (emblem[r][c]) g[5 + r][1 + c] = 1;
+          }
+        }
+        return g;
+      }
+
+      function loop(now) {
+        if (!lastTick) lastTick = now;
+        if (!lastBoot) lastBoot = now;
+
+        if (powered) {
+          if (screenState === 'intro') {
+            if (!bootDone && now - lastBoot >= 28) {
+              lastBoot = now;
+              bootSweepRow++;
+              if (bootSweepRow >= ROWS) bootDone = true;
+            }
+            const g = buildIntroPattern();
+            const overlays = [];
+            if (!bootDone) {
+              for (let c = 0; c < COLS; c++) {
+                overlays.push({ r: bootSweepRow, c, style: 'on' });
+              }
+            }
+            renderer.render(g, overlays);
+          } else {
+            if (screenState === 'playing' && !game.gameOver) {
+              if (now - lastTick >= game.tickMs) {
+                lastTick = now;
+                game.tick();
+                syncUi();
+              }
+
+              if (aiOn) {
+                const rec = ai.suggest();
+                lcdHintBox.textContent = rec.label || 'AI';
+                aiReadoutText.textContent = rec.tip;
+                if (aiAuto && rec.action && now - lastAiMove >= Math.max(100, game.tickMs * 0.45)) {
+                  lastAiMove = now;
+                  game.input(rec.action);
+                  syncUi();
+                }
+              }
+            }
+            const frame = game.getFrame();
+            renderer.render(frame.grid, frame.overlays);
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      renderer.resize();
+      startIntro(false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
